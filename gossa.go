@@ -165,6 +165,10 @@ func doContent(w http.ResponseWriter, r *http.Request) {
 	if stat.IsDir() {
 		replyList(w, r, fullPath, path)
 	} else {
+		// Older Go versions rely on the host MIME database for WebVTT.
+		if strings.EqualFold(filepath.Ext(path), ".vtt") {
+			w.Header().Set("Content-Type", "text/vtt; charset=utf-8")
+		}
 		handler.ServeHTTP(w, r)
 	}
 }

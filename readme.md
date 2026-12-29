@@ -42,6 +42,10 @@ all builds are reproducible, checkout the hashes on the release page.
 % ./gossa -h 192.168.100.33 ~/storage
 ```
 
+### video subtitles
+place WebVTT files next to the video, for example `movie.vtt`, `movie.en.vtt` or `movie.pt-BR.vtt` for `movie.mp4`.
+choose a subtitle track in the browser's video controls.
+
 ### shortcuts
 press `Ctrl/Cmd + h` to see all the UI/keyboard shortcuts.
 

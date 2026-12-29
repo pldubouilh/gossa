@@ -104,7 +104,7 @@ window.onClickLink = e => {
     return false
   // toggle videos mode
   } else if (isVideo(a.href) && !isVideoMode()) {
-    videoOn(a.href)
+    videoOn(a)
     return false
   // let html be displayed naturally
   } else if (a.innerText.endsWith('.html')) {
@@ -378,6 +378,7 @@ function resetView () {
   softStatePushed = false
   table.style.display = 'table'
   picsHolder.src = transparentPixel
+  videoHolder.replaceChildren()
   videoHolder.src = ''
   pdf.innerHTML = ''
   editor.style.display = pics.style.display = video.style.display = pdf.style.display = crossIcon.style.display = 'none'
@@ -591,7 +592,28 @@ const videoFf = future => { videoHolder.currentTime += future ? 10 : -10 }
 const videoSound = up => { videoHolder.volume += up ? 0.1 : -0.1 }
 videoHolder.oncanplay = () => videoHolder.play()
 
-async function videoOn (src) {
+function addSubtitles (filename) {
+  const stem = filename.replace(/\.(mp4|webm|ogv|ogg)$/i, '')
+  if (stem === filename) return
+
+  // Use only files listed in this directory, with their original escaped URLs.
+  for (const link of allA) {
+    const name = link.textContent
+    if (!name.startsWith(stem) || link.origin !== location.origin) continue
+    const match = name.slice(stem.length).match(/^(?:\.([a-z]{2,3}(?:-[a-z0-9]{1,8})*))?\.vtt$/i)
+    if (!match) continue
+
+    const track = document.createElement('track')
+    track.kind = 'subtitles'
+    track.srclang = match[1] || 'und'
+    track.label = match[1] || 'Subtitles'
+    track.src = link.href
+    videoHolder.appendChild(track)
+  }
+}
+
+async function videoOn (link) {
+  const src = link.href
   const name = src.split('/').pop()
   table.style.display = 'none'
   crossIcon.style.display = 'block'
@@ -601,6 +623,7 @@ async function videoOn (src) {
   const time = localStorage.getItem('video-time' + src)
   videoHolder.currentTime = parseInt(time) || 0
 
+  addSubtitles(link.textContent)
   videoHolder.src = src
   pushSoftState(decodeURI(name))
   return true
