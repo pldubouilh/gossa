@@ -102,7 +102,24 @@ func fetchAndTestDefault(t *testing.T, url string) string {
 	return body0
 }
 
+func checkSubtitles(t *testing.T, url string) {
+	t.Helper()
+	resp, err := http.Get(url + "ext/somefile.en.vtt")
+	dieMaybe(t, err)
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/vtt") {
+		t.Fatalf("unexpected WebVTT response: %s, %s", resp.Status, resp.Header.Get("Content-Type"))
+	}
+	data, err := ioutil.ReadAll(resp.Body)
+	dieMaybe(t, err)
+	if !bytes.HasPrefix(data, []byte("WEBVTT")) {
+		t.Fatal("expected WebVTT subtitle data")
+	}
+}
+
 func doTestRegular(t *testing.T, url string, testExtra bool) {
+	checkSubtitles(t, url)
+
 	var payload, path, body0, body1, body2 string
 
 	// ~~~~~~~~~~~~~~~~~
@@ -309,6 +326,8 @@ func doTestRegular(t *testing.T, url string, testExtra bool) {
 }
 
 func doTestReadonly(t *testing.T, url string) {
+	checkSubtitles(t, url)
+
 	var payload, path, body0, body1 string
 
 	// ~~~~~~~~~~~~~~~~~
